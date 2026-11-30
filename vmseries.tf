@@ -19,7 +19,8 @@ locals {
       ha2_gateway_ip            = data.google_compute_subnetwork.ha2.gateway_address
       extlb_outbound_ip         = google_compute_address.extlb_outbound_ip.address
       extlb_inbound_ip          = google_compute_address.extlb_inbound_ip.address
-      workload_vm               = cidrhost(var.cidr_trust, 5)
+      workload_vm1              = cidrhost(var.cidr_trust, 5)
+      workload_vm2              = cidrhost(var.cidr_trust, 6)
     }
 
     vmseries02 = {
@@ -35,17 +36,18 @@ locals {
       ha2_gateway_ip            = data.google_compute_subnetwork.ha2.gateway_address
       extlb_outbound_ip         = google_compute_address.extlb_outbound_ip.address
       extlb_inbound_ip          = google_compute_address.extlb_inbound_ip.address
-      workload_vm               = cidrhost(var.cidr_trust, 5)
+      workload_vm1              = cidrhost(var.cidr_trust, 5)
+      workload_vm2              = cidrhost(var.cidr_trust, 6)
     }
   }
 }
 
-# ----------------------------------------------------------------------------------------------------------------
-# Generate random string
-# ----------------------------------------------------------------------------------------------------------------
-
-resource "random_id" "vmseries" {
-  byte_length = 3
+# Generate random string to append to VM-Series name
+resource "random_string" "vmseries" {
+  length      = 6
+  min_numeric = 3
+  min_lower   = 3
+  special     = false
 }
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -85,7 +87,8 @@ data "template_file" "bootstrap_xml" {
     ha2_private_ip            = each.value.ha2_private_ip
     ha2_subnet_mask           = each.value.ha2_subnet_mask
     ha2_gateway_ip            = each.value.ha2_gateway_ip
-    workload_vm               = each.value.workload_vm
+    workload_vm1              = each.value.workload_vm1
+    workload_vm2              = each.value.workload_vm2
   }
 }
 
@@ -98,7 +101,7 @@ resource "local_file" "bootstrap_xml" {
 module "iam_service_account" {
   source             = "PaloAltoNetworks/swfw-modules/google//modules/iam_service_account"
   version            = "~> 2.0"
-  service_account_id = "${local.prefix}vmseries-sa-${random_id.vmseries.hex}"
+  service_account_id = "${local.prefix}vmseries-sa-${random_string.vmseries.id}"
   project_id         = var.project_id
 }
 
@@ -127,15 +130,6 @@ module "bootstrap" {
 # Create 2 VM-Series firewalls and bootstrap their configuration.
 # ----------------------------------------------------------------------------------------------------------------
 
-# Generate random string to append to VM-Series name
-resource "random_string" "vmseries" {
-  length      = 6
-  min_numeric = 3
-  min_lower   = 3
-  special     = false
-}
-
-
 # Create VM-Series firewalls
 module "vmseries" {
   source                = "PaloAltoNetworks/swfw-modules/google//modules/vmseries/"
@@ -146,8 +140,8 @@ module "vmseries" {
   ssh_keys              = fileexists(var.public_key_path) ? "admin:${file(var.public_key_path)}" : ""
   vmseries_image        = var.vmseries_image_name
   create_instance_group = true
-
-  service_account = module.iam_service_account.email
+  tags                  = ["panw-tutorial"]
+  service_account       = module.iam_service_account.email
 
   metadata = {
     mgmt-interface-swap                  = "enable"
@@ -189,14 +183,14 @@ resource "google_compute_region_health_check" "vmseries" {
   name                = "${local.prefix}vmseries-extlb-hc"
   project             = var.project_id
   region              = var.region
-  check_interval_sec  = 3
+  check_interval_sec  = 1
   healthy_threshold   = 1
   timeout_sec         = 1
   unhealthy_threshold = 1
 
   http_health_check {
     port         = 80
-    request_path = "/php/login.php"
+    request_path = "/unauth/php/health.php"
   }
 }
 

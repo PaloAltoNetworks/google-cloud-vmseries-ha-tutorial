@@ -618,7 +618,6 @@
           <management>
             <hostname-type-in-syslog>FQDN</hostname-type-in-syslog>
             <initcfg>
-              <public-key>c3NoLXJzYSBBQUFBQjNOemFDMXljMkVBQUFBREFRQUJBQUFCZ1FESUJla252ZHJJQi92WEE1aWJTaGZQQjczWHl4RjkwU09nUHB6Z0l0VVI0cTE2N2F4aUg2UGFHMTNXRmp5elJ2K1F2d3lSZE0yaDBHTnpnZ2ZnMlk1UEsvbVgxZWJMVVVFUXNDcm9TTjBVZ0ZPdVRMQ2wwVlc0YjJObGh0K2p6R05WUXU5eTkvdVlreEk4TnpwSzlNYk1aQ0JqNStOR3FJSTdDTGZvQjJUM1ltT0RhNUtnaVRLMHVIQzVEWlQ1NUtDTjNhcklrWU81NjUzU1pQZmlJNitFVStwRlRySm9EK1Y0d3RYV2prdkRYczFFeThuNVJIUHZQa2kxWFUwb0hRS25FSE1TbnZHVlQ5N2dlaXI1TEc0YXFmTzF1ZzA0YytKbmFtRktLWUthUzF0UXNHeERyMGVZR2pMQndtUFBTMm8vK2xLRE9LTTlXbm5pV25jSjE1NlFKTWlHejdVaXQzSnV1RFdnSkw4WG9VdzNXQVJYWU1lZWdpb2gyR1NiTGNQUE1CT3pkQ0JBdmtVM052Qzh0eUZ5amh4c3RkTE9lNW1tN0hhMXZzSHAwVjZUZFdEM1VVd0tOQnBXMW10SXJ1ZDAzNGEyLzdXUWh0U3JEUzRsU0d3V0phZVJubDdQd0lIOE5GSHUzdEU0L2E1UHZaMXBMaHA0RUd5T1M4UHRpNGs9IG1tY2xpbWFuc0Bjcy0xMDY5NDkwNTU2NjQtZGVmYXVsdA==</public-key>
               <type>
                 <dhcp-client>
                   <send-hostname>yes</send-hostname>
@@ -728,7 +727,7 @@
                     <translated-address>loopback-probes</translated-address>
                   </dynamic-destination-translation>
                   <description>External GCP load balancer health checks to VM-Series untrust.</description>
-                  <to-interface>ethernet1/1</to-interface>
+                  <to-interface>any</to-interface>
                 </entry>
                 <entry name="health-check-intlb" uuid="7a44c635-556d-45ac-92e6-2c0f606ff2bb">
                   <to>
@@ -789,7 +788,7 @@
                   <service>any</service>
                   <description>Internet inbound DNAT to test VM.</description>
                   <destination-translation>
-                    <translated-address>test-vm</translated-address>
+                    <translated-address>workload-vm1</translated-address>
                   </destination-translation>
                 </entry>
               </rules>
@@ -899,6 +898,40 @@
                     <member>any</member>
                   </destination-hip>
                   <action>allow</action>
+                </entry>
+                <entry name="trust-intra-subnet" uuid="840c827f-ab3a-4576-94f0-dd827fe3665a">
+                  <to>
+                    <member>trust</member>
+                  </to>
+                  <from>
+                    <member>trust</member>
+                  </from>
+                  <source>
+                    <member>any</member>
+                  </source>
+                  <destination>
+                    <member>any</member>
+                  </destination>
+                  <source-user>
+                    <member>any</member>
+                  </source-user>
+                  <category>
+                    <member>any</member>
+                  </category>
+                  <application>
+                    <member>any</member>
+                  </application>
+                  <service>
+                    <member>any</member>
+                  </service>
+                  <source-hip>
+                    <member>any</member>
+                  </source-hip>
+                  <destination-hip>
+                    <member>any</member>
+                  </destination-hip>
+                  <action>allow</action>
+                  <description>Traffic between VMs in the trust subnet, sent through the firewall by a policy-based route.</description>
                 </entry>
                 <entry name="health-probe" uuid="be9205db-fa16-47a8-b654-51c7b8a30a4d">
                   <to>
@@ -1018,8 +1051,14 @@
                 <member>internal-ip</member>
               </tag>
             </entry>
-            <entry name="test-vm">
-              <ip-netmask>${workload_vm}</ip-netmask>
+            <entry name="workload-vm1">
+              <ip-netmask>${workload_vm1}</ip-netmask>
+              <tag>
+                <member>internal-ip</member>
+              </tag>
+            </entry>
+            <entry name="workload-vm2">
+              <ip-netmask>${workload_vm2}</ip-netmask>
               <tag>
                 <member>internal-ip</member>
               </tag>

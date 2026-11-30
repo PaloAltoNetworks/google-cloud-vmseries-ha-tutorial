@@ -22,9 +22,9 @@ variable "public_key_path" {
 }
 
 variable "vmseries_image_name" {
-  description = "The image name from which to boot an instance, including the license type and the version, e.g. vmseries-byol-814, vmseries-bundle1-814, vmseries-flex-bundle2-1001. Default is vmseries-flex-bundle1-913."
+  description = "The image name from which to boot an instance, including the license type and the version, e.g. vmseries-byol-814, vmseries-bundle1-814, vmseries-flex-bundle2-1001. Default is vmseries-flex-bundle2-1223."
   type        = string
-  default     = "vmseries-flex-bundle2-1017"
+  default     = "vmseries-flex-bundle2-1223"
 }
 
 variable "mgmt_allow_ips" {
@@ -57,7 +57,7 @@ variable "cidr_ha2" {
   default     = null
 }
 
-variable "create_workload_vm" {
+variable "create_workload_vms" {
   description = "Set to true to create a workload VM for testing purposes."
   default     = true
 }
