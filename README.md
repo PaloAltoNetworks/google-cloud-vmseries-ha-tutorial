@@ -280,132 +280,101 @@ You can now test the deployment, including failover, by accessing `vm1` that res
 
 6. On the suspended firewall, go to **Device → High Availability → Operational Commands** and click **Make local device functional**.  It becomes the active firewall again.
 
+## (Optional) Onboard internet applications
 
-## (Optional) Onboard Internet Applications
-You can secure multiple internet facing applications through the VM-Series firewall. This is done by mapping the addresses/ports from external forwarding rules to NAT policies defined on the VM-Series firewall.
+To publish another internet-facing application, add a forwarding rule to the external load balancer and a NAT rule on the active firewall.  The firewalls do not need to be redeployed.
 
-In this section, onboard a new web application by creating a forwarding rule on the external load balancer along with a corresponding NAT policy on the VM-Series. 
+In this section, you deploy a web application on a new VM (`app-vm`) in the trust subnet and publish it on a new public address.
 
+1. In Cloud Shell, save the deployment's zone, region, trust subnet, and external load balancer to environment variables.
 
-### Create an application VM
-In Cloud Shell, deploy a new virtual machine (`app-vm`) to a subnet within the trust VPC network.  The `app-vm` installs a simple web application through its metadata startup script (`/scripts/app_startup.sh`).
+    ```
+    read ZONE SUBNET <<< "$(gcloud compute instances list \
+        --filter='tags.items=(panw-tutorial) AND name~vmseries01' \
+        --format='value(zone.basename(), networkInterfaces[2].subnetwork.basename())')"
 
-1. In Cloud Shell, set environment variables for your `PROJECT_ID`, `REGION`, `ZONE`, & `SUBNET` for the application environment.
+    export REGION=${ZONE%-*}
 
-    <p><pre>
-    export <i><b>PROJECT_ID</b>=YOUR_PROJECT_ID</i>
-    export <i><b>REGION</b>=YOUR_REGION</i>
-    export <i><b>ZONE</b>=YOUR_ZONE</i>
-    export <i><b>SUBNET</b>=SUBNET_NAME</i></pre></p>
+    export EXTERNAL_LB=$(gcloud compute backend-services list \
+        --filter="name~extlb" \
+        --format="value(name)")
+    ```
 
-> [!TIP]  
-> The `app-vm` can be deployed to any subnet in the `trust-vpc`, or to any VPC connected & routed to the `trust-vpc` (e.g. VPC peering).
-
-
-2. Create the `app-vm` virtual machine. 
+2. Create `app-vm` in the trust subnet.  Its startup script (`scripts/app_startup.sh`) installs a sample web application.
 
     ```
     gcloud compute instances create app-vm \
-        --project=$PROJECT_ID \
-        --network-interface subnet=$SUBNET,no-address \
         --zone=$ZONE \
-        --machine-type=n2-standard-2 \
+        --subnet=$SUBNET \
+        --no-address \
+        --machine-type=e2-small \
         --image-project=debian-cloud \
         --image-family=debian-13 \
-        --metadata startup-script-url=https://raw.githubusercontent.com/PaloAltoNetworks/google-cloud-vmseries-ha-tutorial/main/scripts/app_startup.sh
+        --metadata=startup-script-url=https://raw.githubusercontent.com/PaloAltoNetworks/google-cloud-vmseries-ha-tutorial/main/scripts/app_startup.sh
     ```
 
-3. Record the `INTERNAL_IP` address of the new virtual machine.
-
-    **Output**
-    <p><pre>
-    NAME: app-vm
-    ZONE: us-central1-a
-    MACHINE_TYPE: n2-standard-2
-    PREEMPTIBLE:
-    INTERNAL_IP: <i><b>10.0.2.4</b></i>
-    EXTERNAL_IP:
-    STATUS: RUNNING</pre></p>
-
-> [!NOTE]
-> In the VM-Series NAT policy, the `INTERNAL_IP` will be set as the **translated packet's** destination address.  
-
-
-### Create Forwarding Rule
-Create a forwarding rule (`fwd-rule-app-vm`) on the external load balancer.  This rule will be used to distribute internet inbound traffic destined to the `app-vm` through the VM-Series untrust interfaces. 
-
-1. Assign the name of the external load balancer's backend service to an environment variable named `EXTERNAL_LB`.
-
-    ```
-    export EXTERNAL_LB=$(gcloud compute backend-services list \
-        --filter="loadBalancingScheme:EXTERNAL" \
-        --format="get(name)")
-
-    echo $EXTERNAL_LB
-    ```
-
-2. Create a new forwarding rule on the external load balancer.
+3. Create a forwarding rule (`fwd-rule-app-vm`) on the external load balancer.  This gives the application its own public address and sends its traffic through the firewalls' untrust interfaces.
 
     ```
     gcloud compute forwarding-rules create fwd-rule-app-vm \
-        --load-balancing-scheme=EXTERNAL \
         --region=$REGION \
+        --load-balancing-scheme=EXTERNAL \
         --ip-protocol=L3_DEFAULT \
         --ports=ALL \
         --backend-service=$EXTERNAL_LB
     ```
 
-    
-3. Retrieve the forwarding rule's address.
+4. Save the two addresses for the NAT rule.
 
     ```
-    gcloud compute forwarding-rules describe fwd-rule-app-vm \
+    export APP_PUBLIC_IP=$(gcloud compute forwarding-rules describe fwd-rule-app-vm \
         --region=$REGION \
-        --format='get(IPAddress)'
+        --format='value(IPAddress)')
+
+    export APP_PRIVATE_IP=$(gcloud compute instances describe app-vm \
+        --zone=$ZONE \
+        --format='value(networkInterfaces[0].networkIP)')
+
+    echo "Destination Address (forwarding rule): $APP_PUBLIC_IP"
+    echo "Translated Address (app-vm):           $APP_PRIVATE_IP"
     ```
-    
-> [!NOTE]
-> In the firewall's NAT rule, the forwarding rule address is set as the **original packet's** destination address.  
 
-### Create NAT Policy
-On the VM-Series, create a NAT policy to translate traffic destined to the forwarding rule (`fwd-rule-app-vm`) to the internal IPv4 address of the `app-vm` (e.g. `10.0.2.4`).
+5. On the active firewall, go to **Policies → NAT**, click **Add**, and name the rule `inbound-app-vm`.
 
-1. On the *active* VM-Series, go to **Policies → NAT**.
+6. In the **Original Packet** tab, set the following:
 
-2. Click **Add** and enter a name for the rule (e.g. `inbound-app-vm`).
-
-3. Configure the **Original Packet** as follows:
-
-    | Field                   | Value                                                        |
-    | ----------------------- | ------------------------------------------------------------ |
-    | **Source Zone**         | `untrust`                                                    |
-    | **Destination Zone**    | `untrust`                                                    |
-    | **Service**             | `service-http`                                               |
-    | **Destination Address** | The forwarding rule's IPv4 address (e.g. `34.172.143.223`).  |
+    | Field                   | Value                                        |
+    | ----------------------- | -------------------------------------------- |
+    | **Source Zone**         | `untrust`                                    |
+    | **Destination Zone**    | `untrust`                                    |
+    | **Service**             | `service-http`                               |
+    | **Destination Address** | The **Destination Address** from step 4      |
 
     <img src="images/nat1.png" width="630">
 
-4. In the **Translated Packet** tab, configure the **Destination Address Translation** as follows:
+7. In the **Translated Packet** tab, set **Destination Address Translation** as follows:
 
-    | Field                  | Value                                               |
-    | ---------------------- | --------------------------------------------------- |
-    | **Translation Type**   | `Static IP` or `Dynamic IP`                         |
-    | **Translated Address** | The `INTERNAL_IP` of the `app-vm` (e.g. `10.0.2.4`) |
+    | Field                  | Value                                    |
+    | ---------------------- | ---------------------------------------- |
+    | **Translation Type**   | `Static IP`                              |
+    | **Translated Address** | The **Translated Address** from step 4   |
 
     <img src="images/nat2.png" width="630">
 
-5. Click **OK** to create the rule.
+> [!NOTE]
+> The destination zone is `untrust` because NAT rules match the packet before translation, while it is still addressed to the forwarding rule.
 
-6. Click **Commit** to apply the changes.
+8. Click **OK**, then **Commit**.
 
-7. After the commit completes, access the sample application using the address of the forwarding rule.
+9. Open the application in a web browser.  If the page does not load, wait a minute for the `app-vm` startup script to finish.
+
     ```
-    http://34.172.143.223
+    echo http://$APP_PUBLIC_IP
     ```
+
     <img src="images/image5.png" width="400">
 
-8. On the *active* VM-Series, go to **Monitor → Traffic** to view the traffic destined to the `app-vm`. 
-
+10. On the active firewall, go to **Monitor → Traffic** to view the traffic to `app-vm`.
 
 ## Clean up
 
