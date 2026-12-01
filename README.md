@@ -118,6 +118,7 @@ In this model, each VM-Series firewall belongs to an unmanaged instance group. O
     | `project_id`      | Set to your Google Cloud deployment project.                                     |
     | `public_key_path` | Set to the public key you created previously (`~/.ssh/panw-tutorial.pub`).       |
     | `mgmt_allow_ips`  | Set to a list of IPv4 ranges that can access the VM-Series management interface. |
+    | `mgmt_public_ip`  | If true, set a public IP 
     | `prefix`          | (Optional) If set, this string will be prepended to the created resources.       |
     | `create_workload_vms` | (Optional) Set to `false` to skip creating the workload VMs used for testing. |
     | `vmseries_image_name`          | (Optional) Defines the VM-Series image to deploy.  A full list of images can be found [here](https://docs.paloaltonetworks.com/vm-series/deployment/public-cloud/set-up-the-vm-series-firewall-on-google-cloud-platform/deploy-the-vm-series-firewall-on-gcp/use-custom-templates-or-the-gcloud-cli-to-deploy-the-vm-series-firewall).       |
@@ -147,7 +148,6 @@ When no further changes are necessary in the configuration, deploy the resources
     Outputs:
 
     ATTENTION = "The firewalls take ~10 minutes to boot after the apply completes. Wait before logging in or testing."
-    EXTERNAL_LB_IP = "1.1.1.1"
     ```
 
 ---
@@ -339,7 +339,7 @@ In this section, you deploy a web application on a new VM (`app-vm`) in the trus
     echo "Translated Address (app-vm):           $APP_PRIVATE_IP"
     ```
 
-5. On the active firewall, go to **Policies → NAT**, click **Add**, and name the rule `inbound-app-vm`.
+5. On the active firewall, go to **Policies → NAT**, click **Add**, and name the rule `inbound-app2`.
 
 6. In the **Original Packet** tab, set the following:
 
@@ -358,6 +358,7 @@ In this section, you deploy a web application on a new VM (`app-vm`) in the trus
     | ---------------------- | ---------------------------------------- |
     | **Translation Type**   | `Static IP`                              |
     | **Translated Address** | The **Translated Address** from step 4   |
+    | **Translated Port**    | `80`                                     |
 
     <img src="images/nat2.png" width="630">
 

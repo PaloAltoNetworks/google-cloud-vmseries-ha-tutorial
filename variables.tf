@@ -33,6 +33,12 @@ variable "mgmt_allow_ips" {
   default     = null
 }
 
+variable "mgmt_public_ip" {
+  description = "If true, assign a public IP to the management interface of the firewalls."
+  type        = bool
+  default     = false
+}
+
 variable "cidr_mgmt" {
   description = "The CIDR range of the management subnetwork."
   type        = string

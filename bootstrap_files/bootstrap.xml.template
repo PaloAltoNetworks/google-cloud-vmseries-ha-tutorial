@@ -649,6 +649,7 @@
             <group-id>1</group-id>
             <peer-ip>${managementpeer_private_ip}</peer-ip>
             <election-option>
+              <device-priority>${ha_device_priority}</device-priority>
               <timers>
                 <aggressive/>
               </timers>

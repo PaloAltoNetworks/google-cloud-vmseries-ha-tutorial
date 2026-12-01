@@ -14,6 +14,7 @@ locals {
       untrust_gateway_ip        = data.google_compute_subnetwork.untrust.gateway_address
       trust_private_ip          = cidrhost(var.cidr_trust, 2)
       trust_gateway_ip          = data.google_compute_subnetwork.trust.gateway_address
+      ha_device_priority        = "100"
       ha2_private_ip            = cidrhost(var.cidr_ha2, 2)
       ha2_subnet_mask           = cidrnetmask(var.cidr_ha2)
       ha2_gateway_ip            = data.google_compute_subnetwork.ha2.gateway_address
@@ -31,6 +32,7 @@ locals {
       untrust_gateway_ip        = data.google_compute_subnetwork.untrust.gateway_address
       trust_private_ip          = cidrhost(var.cidr_trust, 3)
       trust_gateway_ip          = data.google_compute_subnetwork.trust.gateway_address
+      ha_device_priority        = "110"
       ha2_private_ip            = cidrhost(var.cidr_ha2, 3)
       ha2_subnet_mask           = cidrnetmask(var.cidr_ha2)
       ha2_gateway_ip            = data.google_compute_subnetwork.ha2.gateway_address
@@ -84,6 +86,7 @@ data "template_file" "bootstrap_xml" {
     untrust_gateway_ip        = each.value.untrust_gateway_ip
     trust_private_ip          = each.value.trust_private_ip
     trust_gateway_ip          = each.value.trust_gateway_ip
+    ha_device_priority        = each.value.ha_device_priority
     ha2_private_ip            = each.value.ha2_private_ip
     ha2_subnet_mask           = each.value.ha2_subnet_mask
     ha2_gateway_ip            = each.value.ha2_gateway_ip
@@ -139,6 +142,7 @@ module "vmseries" {
   zone                  = each.value.zone
   ssh_keys              = fileexists(var.public_key_path) ? "admin:${file(var.public_key_path)}" : ""
   vmseries_image        = var.vmseries_image_name
+  disk_type             = "pd-ssd"
   create_instance_group = true
   tags                  = ["panw-tutorial"]
   service_account       = module.iam_service_account.email
