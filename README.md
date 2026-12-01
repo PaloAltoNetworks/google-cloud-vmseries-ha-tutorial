@@ -201,14 +201,15 @@ Set a password for the `admin` user on the active firewall.  The password syncs 
 
 You can now test the deployment, including failover, by accessing `vm1` that resides in the trust VPC network.  All of the `vm1` traffic is routed directly through the VM-Series HA pair. 
 
-1. In Cloud Shell, from the repository directory, save the address of the `inbound` forwarding rule on the external load balancer to an environment variable.
+1. In Cloud Shell, save the address of the external load balancer's `inbound` forwarding rule to an environment variable.
 
     ```
-    export EXTERNAL_LB_IP=$(terraform output -raw EXTERNAL_LB_IP)
+    export EXTERNAL_LB_IP=$(gcloud compute forwarding-rules list \
+        --filter="name~extlb-inbound" \
+        --format="value(IPAddress)")
 
     echo http://$EXTERNAL_LB_IP
     ```
-
 2. Open the URL from the previous step in a web browser to access the web service on `vm1` through the VM-Series firewall.
 
     <img src="images/web.png" width="500">
