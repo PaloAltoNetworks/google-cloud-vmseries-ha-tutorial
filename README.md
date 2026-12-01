@@ -201,6 +201,8 @@ Set a password for the `admin` user on the active firewall.  The password syncs 
 
 You can now test the deployment, including failover, by accessing `vm1` that resides in the trust VPC network.  All of the `vm1` traffic is routed directly through the VM-Series HA pair. 
 
+### Access the Workload VM
+
 1. In Cloud Shell, save the address of the external load balancer's `inbound` forwarding rule to an environment variable.
 
     ```
@@ -241,17 +243,19 @@ You can now test the deployment, including failover, by accessing `vm1` that res
 
 6. Type `hello` and press **Enter**.  `vm2` replies with the session number and the time the session opened.
 
-    ```
+    <p><pre>
     Connecting to vm2 (10.0.2.6) through the VM-Series. Type a message and press Enter. Ctrl+C to quit.
     vm2: connected. This is session 1, opened 17:20:01.
-    hello
-    vm2: received "hello" | session 1, opened 17:20:01 | message 1
-    ```
+    <i><b>hello</b></i>
+    vm2: received <i><b>"hello"</b></i> | session 1, opened 17:20:01 | message 1</pre></p>
 
 > [!IMPORTANT]
 > **Leave this session open for the rest of the test.**
 
-7. On each firewall, take note of the HA Status in the bottom right corner on each firewall.
+
+### Test Failover
+
+1. On each firewall, take note of the HA Status in the bottom right corner on each firewall.
 
     <b>Active Firewall</b></br>
     <img src="images/image1.png" width="350">
@@ -259,16 +263,16 @@ You can now test the deployment, including failover, by accessing `vm1` that res
     <b>Passive Firewall</b></br>
     <img src="images/image2.png" width="350">
 
-9. Perform a user initiated failover.
+2. Perform a user initiated failover.
    1. On the ***Active Firewall***, go to the **Device → High Availability → Operational Commands**.
    2. Click **Suspend local device for high availability**.
         <img src="images/image3.png" width="630">
    3. When prompted, click **OK** to initiate the failover.</br>
         <img src="images/image4.png" width="285">
 
-10. You should notice your SSH session to `vm1` is still active.  This indicates the session successfully failed over between the VM-Series firewalls.
+3. You should notice your SSH session to `vm1` is still active.  This indicates the session successfully failed over between the VM-Series firewalls.
 
-11. In the `create-sessions` session, type another message and press **Enter**.  The reply can take a few seconds while the load balancers move traffic to the new active firewall.
+4. In the `create-sessions` session, type another message and press **Enter**.  The reply can take a few seconds while the load balancers move traffic to the new active firewall.
 
     ```
     after failover
@@ -280,7 +284,8 @@ You can now test the deployment, including failover, by accessing `vm1` that res
 > [!NOTE]
 > If no reply arrives, press `Ctrl+C` and run `create-sessions` again.  A new session number (`session 2`) means the original session was not carried over.
 
-12. Press `Ctrl+C` to close the session.
+5. Press `Ctrl+C` to close the session.
+
 
 ## (Optional) Onboard Internet Applications
 You can secure multiple internet facing applications through the VM-Series firewall. This is done by mapping the addresses/ports from external forwarding rules to NAT policies defined on the VM-Series firewall.
