@@ -267,7 +267,8 @@ You can now test the deployment, including failover, by accessing `vm1` that res
    3. When prompted, click **OK** to initiate the failover.</br>
         <img src="images/image4.png" width="285">
 
-3. You should notice your SSH session to `vm1` is still active.  This indicates the session successfully failed over between the VM-Series firewalls.
+> [!NOTE]
+> You should notice your SSH session to `vm1` is still active.  This indicates the session successfully failed over between the VM-Series firewalls.
 
 4. In the `create-sessions` session, type another message and press **Enter**.  The reply can take a few seconds while the load balancers move traffic to the new active firewall.
 
@@ -277,9 +278,6 @@ You can now test the deployment, including failover, by accessing `vm1` that res
     ```
 
     The reply shows the same session number and start time as before the failover.  This indicates the session to `vm2` was carried over to the new active firewall.
-
-> [!NOTE]
-> If no reply arrives, press `Ctrl+C` and run `create-sessions` again.  A new session number (`session 2`) means the original session was not carried over.
 
 5. Press `Ctrl+C` to close the session.
 
