@@ -72,12 +72,12 @@ data "google_compute_subnetwork" "ha2" {
   region    = var.region
 }
 
-# Modify bootstrap.xml to reflect the VPC networks.
-data "template_file" "bootstrap_xml" {
+# Render bootstrap.xml for each firewall to reflect the VPC networks.
+resource "local_file" "bootstrap_xml" {
   for_each = local.vmseries_vms
-  template = file("${path.module}/bootstrap_files/bootstrap.xml.template")
+  filename = "${path.module}/tmp/bootstrap-${each.key}"
 
-  vars = {
+  content = templatefile("${path.module}/bootstrap_files/bootstrap.xml.template", {
     extlb_outbound_ip         = google_compute_address.extlb_outbound_ip.address
     extlb_inbound_ip          = google_compute_address.extlb_inbound_ip.address
     management_private_ip     = each.value.management_private_ip
@@ -92,13 +92,7 @@ data "template_file" "bootstrap_xml" {
     ha2_gateway_ip            = each.value.ha2_gateway_ip
     workload_vm1              = each.value.workload_vm1
     workload_vm2              = each.value.workload_vm2
-  }
-}
-
-resource "local_file" "bootstrap_xml" {
-  for_each = local.vmseries_vms
-  filename = "${path.module}/tmp/bootstrap-${each.key}"
-  content  = data.template_file.bootstrap_xml[each.key].rendered
+  })
 }
 
 module "iam_service_account" {
@@ -160,7 +154,7 @@ module "vmseries" {
     },
     {
       subnetwork       = module.vpc_mgmt.subnets_self_links[0]
-      create_public_ip = true
+      create_public_ip = var.mgmt_public_ip
       private_ip       = each.value.management_private_ip
     },
     {
