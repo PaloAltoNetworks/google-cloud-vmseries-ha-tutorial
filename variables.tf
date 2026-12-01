@@ -58,6 +58,6 @@ variable "cidr_ha2" {
 }
 
 variable "create_workload_vms" {
-  description = "Set to true to create a workload VM for testing purposes."
+  description = "Set to true to create two workload VMs for testing purposes."
   default     = true
 }

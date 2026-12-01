@@ -159,7 +159,7 @@ When no further changes are necessary in the configuration, deploy the resources
 
 Set a password for the `admin` user on the active firewall.  The password syncs to the standby firewall when you commit.
 
-1. In Cloud Shell, SSH into the primary/active firewall.
+1. In Cloud Shell, save both firewalls' management addresses and SSH into the active firewall
 
     ```
     read ACTIVE_FW_IP STANDBY_FW_IP <<< "$(gcloud compute instances list \
@@ -375,33 +375,25 @@ In this section, you deploy a web application on a new VM (`app-vm`) in the trus
 
 ## Clean up
 
-To avoid incurring charges to your Google Cloud account for the resources you created in this tutorial, delete all the resources when you no longer need them.
+To avoid charges to your Google Cloud account, delete the resources you created in this tutorial.
 
-1. (Optional) If you did the **Onboard Internet Applications** section, delete the forwarding rule (`fwd-rule-app-vm`) and application VM (`app-vm`).
-    
+1. If you completed the **Onboard internet applications** section, delete the forwarding rule and `app-vm` first.  Terraform cannot delete the external load balancer while the forwarding rule uses it, or the trust subnet while `app-vm` is in it.
+
     ```
-    gcloud compute forwarding-rules delete fwd-rule-app-vm \
-        --region=$REGION \
-        --quiet
+    gcloud compute forwarding-rules delete --quiet \
+        $(gcloud compute forwarding-rules list --filter="name=fwd-rule-app-vm" --uri)
 
-    gcloud compute instances delete app-vm \
-        --zone=$ZONE \
-        --quiet
+    gcloud compute instances delete --quiet \
+        $(gcloud compute instances list --filter="name=app-vm" --uri)
     ```
 
-2. Run the following command to delete the resources.
+2. From the repository directory, delete the remaining resources.  Enter `yes` when prompted.
 
     ```
     terraform destroy
     ```
-    
-    Enter `yes` to delete the resources.
 
-3. After all the resources are deleted, Terraform displays the following message.
-
-    ```
-    Destroy complete!
-    ```
+    When the deletion completes, Terraform displays `Destroy complete!`.
 
 ## Additional information
 
