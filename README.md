@@ -250,36 +250,38 @@ You can now test the deployment, including failover, by accessing `vm1` that res
 > **Leave this session open for the rest of the test.**
 
 
-### Test Failover
+### Test failover
 
-1. On each firewall, take note of the HA Status in the bottom right corner on each firewall.
+1. In each firewall's web interface, check the HA status in the bottom right corner.  The standby firewall shows as **Passive**.
 
-    <b>Active Firewall</b></br>
-    <img src="images/image1.png" width="350">
+    <table>
+      <tr>
+        <td><b>Active firewall</b><br><img src="images/image1.png" width="300"></td>
+        <td><b>Standby firewall</b><br><img src="images/image2.png" width="300"></td>
+      </tr>
+    </table>
 
-    <b>Passive Firewall</b></br>
-    <img src="images/image2.png" width="350">
+2. On the active firewall, go to **Device → High Availability → Operational Commands**, click **Suspend local device for high availability**, then click **OK**.  The standby firewall takes over as active.
 
-2. Perform a user initiated failover.
-   1. On the ***Active Firewall***, go to the **Device → High Availability → Operational Commands**.
-   2. Click **Suspend local device for high availability**.
-        <img src="images/image3.png" width="630">
-   3. When prompted, click **OK** to initiate the failover.</br>
-        <img src="images/image4.png" width="285">
+    <img src="images/image3.png" width="630">
 
-> [!NOTE]
-> You should notice your SSH session to `vm1` is still active.  This indicates the session successfully failed over between the VM-Series firewalls.
+3. Return to your SSH session on `vm1`.  It is still connected, which shows that the session failed over to the new active firewall.
 
-4. In the `create-sessions` session, type another message and press **Enter**.  The reply can take a few seconds while the load balancers move traffic to the new active firewall.
+4. In the same session, type `after failover` and press **Enter**.  The reply can take a few seconds while the load balancers switch to the new active firewall.
 
     ```
     after failover
     vm2: received "after failover" | session 1, opened 17:20:01 | message 2
     ```
 
-    The reply shows the same session number and start time as before the failover.  This indicates the session to `vm2` was carried over to the new active firewall.
+    The reply still shows `session 1`, so the session to `vm2` also failed over without reconnecting.
+
+> [!NOTE]
+> If no reply arrives within a minute, the session did not fail over.
 
 5. Press `Ctrl+C` to close the session.
+
+6. On the suspended firewall, go to **Device → High Availability → Operational Commands** and click **Make local device functional**.  It becomes the active firewall again.
 
 
 ## (Optional) Onboard Internet Applications
