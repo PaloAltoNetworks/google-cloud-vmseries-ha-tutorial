@@ -361,9 +361,6 @@ In this section, you deploy a web application on a new VM (`app-vm`) in the trus
 
     <img src="images/nat2.png" width="630">
 
-> [!NOTE]
-> The destination zone is `untrust` because NAT rules match the packet before translation, while it is still addressed to the forwarding rule.
-
 8. Click **OK**, then **Commit**.
 
 9. Open the application in a web browser.  If the page does not load, wait a minute for the `app-vm` startup script to finish.
