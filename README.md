@@ -223,9 +223,6 @@ You can now test the deployment, including failover, by accessing `vm1` that res
     ssh paloalto@$EXTERNAL_LB_IP -i ~/.ssh/panw-tutorial
     ```
 
-> [!NOTE]
-> `EXTERNAL_LB_IP` is the address of the `inbound` forwarding rule on the ***external*** load balancer.  The VM-Series inspects and translates the request from the `inbound` forwarding rule to `vm1`.
-
 4. On `vm1`, check the egress address.  The output is the address of the `outbound` forwarding rule on the external load balancer.
 
     ```
