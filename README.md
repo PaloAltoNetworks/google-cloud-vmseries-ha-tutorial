@@ -261,7 +261,9 @@ You can now test the deployment, including failover, by accessing `vm1` that res
       </tr>
     </table>
 
-2. On the active firewall, go to **Device → High Availability → Operational Commands**, click **Suspend local device for high availability**, then click **OK**.  The standby firewall takes over as active.
+2. On the active firewall, go to **Device → High Availability → Operational Commands**.
+
+3. Click **Suspend local device for high availability**, then click **OK**.  The standby firewall takes over as active.
 
     <img src="images/image3.png" width="630">
 
@@ -269,9 +271,9 @@ You can now test the deployment, including failover, by accessing `vm1` that res
 
 4. In the same session, type `after failover` and press **Enter**.  The reply can take a few seconds while the load balancers switch to the new active firewall.
 
-    ```
-    after failover
-    vm2: received "after failover" | session 1, opened 17:20:01 | message 2
+    <p><pre>
+    <i><b>after failover</b></i>
+    vm2: received "after failover" | session 1, opened 17:20:01 | message 2</p></pre>
     ```
 
     The reply still shows `session 1`, so the session to `vm2` also failed over without reconnecting.
