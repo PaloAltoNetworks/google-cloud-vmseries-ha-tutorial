@@ -1,7 +1,6 @@
 # VM-Series Active/Passive HA on Google Cloud
 
-
-[![Palo Alto Networks + Google Cloud Tutorials](https://img.shields.io/badge/Palo_Alto_Networks-More_Google_Cloud_Tutorials_%E2%86%92-4285F4?style=for-the-badge&logo=paloaltonetworks&logoColor=white&labelColor=FA582D)](https://paloaltonetworks.github.io/google-cloud-tutorials)
+[![Palo Alto Networks: More Google Cloud Tutorials](images/google-cloud-tutorials-badge.svg)](https://paloaltonetworks.github.io/google-cloud-tutorials)
 
 This tutorial creates a pair of Active/Passive VM-Series firewalls on Google Cloud.  This deployment model provides solutions for the following key use-cases:
 
@@ -182,23 +181,24 @@ Set a password for the `admin` user on the active firewall.  The password syncs 
     set mgt-config users admin password
     ```
 
-3. Commit the changes, then enter `exit` twice to close the session.
+3. Commit the changes.
 
     ```
     commit
     ```
 
-4. Open the firewall's management GUI in a web browser and log in with the `admin` user and your password.  Keep both tabs open to test failover.
+4. Once the commit completes, enter `exit` twice.
+
+5. Retrieve the URL of each firewall, then log in to both as `admin`.  Keep both tabs open for the failover test.
 
     ```
     echo https://$ACTIVE_FW_IP
     echo https://$STANDBY_FW_IP
     ```
 
-
 ## Test the Deployment
 
-You can now test the deployment by accessing `vm1` that resides in the trust VPC network.  All of the `vm1` traffic is routed directly through the VM-Series HA pair. 
+You can now test the deployment, including failover, by accessing `vm1` that resides in the trust VPC network.  All of the `vm1` traffic is routed directly through the VM-Series HA pair. 
 
 1. In Cloud Shell, from the repository directory, save the address of the `inbound` forwarding rule on the external load balancer to an environment variable.
 
