@@ -1,6 +1,7 @@
 # VM-Series Active/Passive HA on Google Cloud
 
-[![Palo Alto Networks: More Google Cloud Tutorials](images/google-cloud-tutorials-badge.svg)](https://paloaltonetworks.github.io/google-cloud-tutorials)
+[![Palo Alto Networks + Google Cloud Tutorials](https://img.shields.io/badge/Palo_Alto_Networks-More_Google_Cloud_Tutorials_%E2%86%92-4285F4?style=for-the-badge&logo=paloaltonetworks&logoColor=white&labelColor=FA582D)](https://paloaltonetworks.github.io/google-cloud-tutorials)
+
 
 This tutorial creates a pair of Active/Passive VM-Series firewalls on Google Cloud.  This deployment model provides solutions for the following key use-cases:
 
