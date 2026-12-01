@@ -147,7 +147,7 @@ When no further changes are necessary in the configuration, deploy the resources
     Outputs:
 
     ATTENTION = "The firewalls take ~10 minutes to boot after the apply completes. Wait before logging in or testing."
-    EXTERNAL_LB_URL = "http://1.1.1.1"
+    EXTERNAL_LB_IP = "1.1.1.1"
     ```
 
 ---
@@ -155,11 +155,11 @@ When no further changes are necessary in the configuration, deploy the resources
 > **After the apply completes, it may take ~10 minutes for the VM-Series to become available.**
 ---
 
-## Access the VM-Series firewalls
+## Access the Active VM-Series firewall
 
 Set a password for the `admin` user on the active firewall.  The password syncs to the standby firewall when you commit.
 
-1. In Cloud Shell, save the management addresses of both firewalls to environment variables.
+1. In Cloud Shell, SSH into the primary/active firewall.
 
     ```
     read ACTIVE_FW_IP STANDBY_FW_IP <<< "$(gcloud compute instances list \
@@ -168,94 +168,32 @@ Set a password for the `admin` user on the active firewall.  The password syncs 
         --format='value(networkInterfaces[1].accessConfigs[0].natIP, networkInterfaces[1].networkIP)' \
         | awk '{printf "%s ", $1}')"
 
-    echo "Active firewall:  https://$ACTIVE_FW_IP"
-    echo "Standby firewall: https://$STANDBY_FW_IP"
+    ssh admin@$ACTIVE_FW_IP -i ~/.ssh/panw-tutorial
     ```
 
 > [!TIP]
 > If the management interfaces do not have public addresses, the variables are set to their private addresses.  Run the remaining steps from a network that can reach the management VPC.
 
-2. SSH to the active firewall with your private SSH key.
 
-    ```
-    ssh admin@$ACTIVE_FW_IP -i ~/.ssh/panw-tutorial
-    ```
-
-3. Set a password for the `admin` user.  Enter the password twice when prompted.
+2. Set a password for the `admin` user.  Enter the password twice when prompted.
 
     ```
     configure
     set mgt-config users admin password
     ```
 
-4. Commit the changes, then enter `exit` twice to close the session.
+3. Commit the changes, then enter `exit` twice to close the session.
 
     ```
     commit
     ```
 
-5. Open the firewall's management GUI in a web browser and log in with the `admin` user and your password.  Keep both tabs open to test failover.
+4. Open the firewall's management GUI in a web browser and log in with the `admin` user and your password.  Keep both tabs open to test failover.
 
     ```
     echo https://$ACTIVE_FW_IP
     echo https://$STANDBY_FW_IP
     ```
-
-
-
-
-
-
-
-
-
-
-
-## Access the Active VM-Series firewall
-
-To access the VM-Series user interface, a password must be set for the `admin` user.
-
-1. In Cloud Shell, save the management address of the primary firewall to an environment variable.
-
-    ```
-    export FW_IP=$(gcloud compute instances list \
-        --filter='tags.items=(panw-tutorial) AND name~vmseries01' \
-        --format='value(networkInterfaces[1].accessConfigs[0].natIP, networkInterfaces[1].networkIP)' \
-        | awk '{print $1}')
-
-    echo Primary NGFW IP is: $FW_IP
-    ```
-
-2. SSH to the primary firewall with your private SSH key.
-
-    ```
-    ssh admin@$FW_IP -i ~/.ssh/panw-tutorial
-    ```
-
-> [!TIP]
-> If the management interface does not have a public address, `FW_IP` is set to its private address.  Run the SSH command from a network that can reach the management VPC.
-
-
-3. On the VM-Series, set a password for the `admin` username. 
-
-    ```
-    configure
-    set mgt-config users admin password
-    ```
-
-4. Commit the changes.
-    ```
-    commit
-    ```
-
-5. Enter `exit` twice to terminate the session.
-
-6. Access the VM-Series web interface using a web browser.  Log in with the `admin` user and password.
-
-    ```
-    https://<MGMT_IP>
-    ```
-
 
 
 ## Test the Deployment
