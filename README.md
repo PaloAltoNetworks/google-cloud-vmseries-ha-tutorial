@@ -267,21 +267,16 @@ You can now test the deployment, including failover, by accessing `vm1` that res
 
     <img src="images/image3.png" width="630">
 
-3. Return to your SSH session on `vm1`.  It is still connected, which shows that the session failed over to the new active firewall.
+4. Return to your SSH session on `vm1`.  It is still connected, which shows that the session failed over to the new active firewall.
 
-4. In the same session, type `after failover` and press **Enter**.  The reply can take a few seconds while the load balancers switch to the new active firewall.
+5. In the same session, type `after failover` and press **Enter**.  The reply can take a few seconds while the load balancers switch to the new active firewall.
 
     <p><pre>
     <i><b>after failover</b></i>
     vm2: received "after failover" | session 1, opened 17:20:01 | message 2</p></pre>
-    ```
-
-    The reply still shows `session 1`, so the session to `vm2` also failed over without reconnecting.
 
 > [!NOTE]
-> If no reply arrives within a minute, the session did not fail over.
-
-5. Press `Ctrl+C` to close the session.
+> The reply still shows `session 1`, so the session to `vm2` also failed over without reconnecting. If no reply arrives within a minute, the session did not fail over.
 
 6. On the suspended firewall, go to **Device → High Availability → Operational Commands** and click **Make local device functional**.  It becomes the active firewall again.
 
