@@ -210,6 +210,7 @@ You can now test the deployment, including failover, by accessing `vm1` that res
 
     echo http://$EXTERNAL_LB_IP
     ```
+
 2. Open the URL from the previous step in a web browser to access the web service on `vm1` through the VM-Series firewall.
 
     <img src="images/web.png" width="500">
@@ -247,17 +248,10 @@ You can now test the deployment, including failover, by accessing `vm1` that res
     vm2: received "hello" | session 1, opened 17:20:01 | message 1
     ```
 
-    Leave this session open for the rest of the test.
+> [!IMPORTANT]
+> **Leave this session open for the rest of the test.**
 
-7. In Cloud Shell, retrieve the management addresses of both VM-Series firewalls.  Log in to each firewall's web interface with `https://<MGMT_IP>`.
-
-    ```
-    gcloud compute instances list \
-        --filter='tags.items=(panw-tutorial) AND name~vmseries' \
-        --format='table(name, networkInterfaces[1].accessConfigs[0].natIP:label=PUBLIC_IP)'
-    ```
-
-8. After login, take note of the HA Status in the bottom right corner on each firewall.
+7. On each firewall, take note of the HA Status in the bottom right corner on each firewall.
 
     <b>Active Firewall</b></br>
     <img src="images/image1.png" width="350">
